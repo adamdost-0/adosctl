@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0078D4"/>
+      <stop offset="100%" stop-color="#005A9E"/>
+    </linearGradient>
+    <linearGradient id="cliGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8F4FD"/>
+      <stop offset="100%" stop-color="#D0E8F7"/>
+    </linearGradient>
+    <linearGradient id="internalGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0F6E8"/>
+      <stop offset="100%" stop-color="#DCE8C8"/>
+    </linearGradient>
+    <linearGradient id="authGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF4E0"/>
+      <stop offset="100%" stop-color="#FFE8B8"/>
+    </linearGradient>
+    <linearGradient id="extGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5E6F0"/>
+      <stop offset="100%" stop-color="#E8CCE0"/>
+    </linearGradient>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Title -->
+  <rect x="0" y="0" width="900" height="50" fill="url(#headerGrad)" rx="0"/>
+  <text x="450" y="33" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">adosctl — Architecture Overview</text>
+
+  <!-- Layer 1: CLI Entry Point -->
+  <rect x="40" y="70" width="820" height="80" rx="8" fill="url(#cliGrad)" stroke="#0078D4" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="95" font-size="13" font-weight="700" fill="#0078D4">CLI Entry Point</text>
+  <rect x="60" y="105" width="160" height="32" rx="5" fill="#FFFFFF" stroke="#0078D4" stroke-width="1"/>
+  <text x="140" y="126" text-anchor="middle" font-size="11" fill="#333">cmd/adosctl/main.go</text>
+  <rect x="240" y="105" width="180" height="32" rx="5" fill="#FFFFFF" stroke="#0078D4" stroke-width="1"/>
+  <text x="330" y="126" text-anchor="middle" font-size="11" fill="#333">internal/cli/root.go</text>
+  <rect x="440" y="105" width="120" height="32" rx="5" fill="#FFFFFF" stroke="#0078D4" stroke-width="1"/>
+  <text x="500" y="126" text-anchor="middle" font-size="11" fill="#333">Cobra + Viper</text>
+  <text x="600" y="126" font-size="10" fill="#666" font-style="italic">version, config, flags</text>
+
+  <!-- Arrow down -->
+  <line x1="450" y1="150" x2="450" y2="175" stroke="#555" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <defs><marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#555"/></marker></defs>
+
+  <!-- Layer 2: Command Handlers -->
+  <rect x="40" y="180" width="820" height="95" rx="8" fill="url(#internalGrad)" stroke="#5B8C2A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="205" font-size="13" font-weight="700" fill="#5B8C2A">Command Handlers (internal/cli/)</text>
+  <rect x="60" y="215" width="120" height="44" rx="5" fill="#FFFFFF" stroke="#5B8C2A" stroke-width="1"/>
+  <text x="120" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#333">auth.go</text>
+  <text x="120" y="250" text-anchor="middle" font-size="9" fill="#666">login | status</text>
+  <rect x="200" y="215" width="135" height="44" rx="5" fill="#FFFFFF" stroke="#5B8C2A" stroke-width="1"/>
+  <text x="267" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#333">project.go</text>
+  <text x="267" y="250" text-anchor="middle" font-size="9" fill="#666">list|show|create|delete</text>
+  <rect x="355" y="215" width="130" height="44" rx="5" fill="#FFFFFF" stroke="#5B8C2A" stroke-width="1"/>
+  <text x="420" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#333">repo.go</text>
+  <text x="420" y="250" text-anchor="middle" font-size="9" fill="#666">list | create | delete</text>
+  <rect x="505" y="215" width="130" height="44" rx="5" fill="#FFFFFF" stroke="#5B8C2A" stroke-width="1"/>
+  <text x="570" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#333">pool.go</text>
+  <text x="570" y="250" text-anchor="middle" font-size="9" fill="#666">pool + agent cmds</text>
+  <rect x="655" y="215" width="185" height="44" rx="5" fill="#FFFFFF" stroke="#5B8C2A" stroke-width="1"/>
+  <text x="747" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#333">security + compliance</text>
+  <text x="747" y="250" text-anchor="middle" font-size="9" fill="#666">audit + evidence</text>
+
+  <!-- Arrow down -->
+  <line x1="450" y1="275" x2="450" y2="300" stroke="#555" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <!-- Layer 3: Internal Services -->
+  <rect x="40" y="305" width="820" height="100" rx="8" fill="url(#authGrad)" stroke="#C47F17" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="330" font-size="13" font-weight="700" fill="#C47F17">Internal Services</text>
+
+  <!-- Auth box -->
+  <rect x="60" y="340" width="250" height="55" rx="5" fill="#FFFFFF" stroke="#C47F17" stroke-width="1"/>
+  <text x="185" y="358" text-anchor="middle" font-size="11" font-weight="600" fill="#333">internal/auth/</text>
+  <text x="100" y="378" font-size="9" fill="#666">auth.go</text>
+  <text x="155" y="378" font-size="9" fill="#666">pat.go</text>
+  <text x="200" y="378" font-size="9" fill="#666">ntlm.go</text>
+  <text x="255" y="378" font-size="9" fill="#666">tls.go</text>
+
+  <!-- Config box -->
+  <rect x="330" y="340" width="210" height="55" rx="5" fill="#FFFFFF" stroke="#C47F17" stroke-width="1"/>
+  <text x="435" y="358" text-anchor="middle" font-size="11" font-weight="600" fill="#333">internal/config/</text>
+  <text x="435" y="378" text-anchor="middle" font-size="9" fill="#666">config.go — Load, Validate, ServerURL</text>
+
+  <!-- Output box -->
+  <rect x="560" y="340" width="280" height="55" rx="5" fill="#FFFFFF" stroke="#C47F17" stroke-width="1"/>
+  <text x="700" y="358" text-anchor="middle" font-size="11" font-weight="600" fill="#333">internal/output/</text>
+  <text x="700" y="378" text-anchor="middle" font-size="9" fill="#666">formatter.go — table | json | yaml | csv</text>
+
+  <!-- Arrow down -->
+  <line x1="450" y1="405" x2="450" y2="430" stroke="#555" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <!-- Layer 4: External Dependencies -->
+  <rect x="40" y="435" width="820" height="90" rx="8" fill="url(#extGrad)" stroke="#8B3A8B" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="460" font-size="13" font-weight="700" fill="#8B3A8B">External Dependencies (go.mod)</text>
+  <rect x="60" y="468" width="200" height="44" rx="5" fill="#FFFFFF" stroke="#8B3A8B" stroke-width="1"/>
+  <text x="160" y="486" text-anchor="middle" font-size="10" font-weight="600" fill="#333">azure-devops-go-api/v7</text>
+  <text x="160" y="502" text-anchor="middle" font-size="9" fill="#666">core · git · taskagent</text>
+  <rect x="280" y="468" width="170" height="44" rx="5" fill="#FFFFFF" stroke="#8B3A8B" stroke-width="1"/>
+  <text x="365" y="486" text-anchor="middle" font-size="10" font-weight="600" fill="#333">Azure/go-ntlmssp</text>
+  <text x="365" y="502" text-anchor="middle" font-size="9" fill="#666">NTLM RoundTripper</text>
+  <rect x="470" y="468" width="140" height="44" rx="5" fill="#FFFFFF" stroke="#8B3A8B" stroke-width="1"/>
+  <text x="540" y="486" text-anchor="middle" font-size="10" font-weight="600" fill="#333">spf13/cobra</text>
+  <text x="540" y="502" text-anchor="middle" font-size="9" fill="#666">CLI framework</text>
+  <rect x="630" y="468" width="130" height="44" rx="5" fill="#FFFFFF" stroke="#8B3A8B" stroke-width="1"/>
+  <text x="695" y="486" text-anchor="middle" font-size="10" font-weight="600" fill="#333">spf13/viper</text>
+  <text x="695" y="502" text-anchor="middle" font-size="9" fill="#666">Config mgmt</text>
+  <rect x="780" y="468" width="60" height="44" rx="5" fill="#FFFFFF" stroke="#8B3A8B" stroke-width="1"/>
+  <text x="810" y="492" text-anchor="middle" font-size="9" font-weight="600" fill="#333">yaml.v3</text>
+
+  <!-- Arrow down -->
+  <line x1="450" y1="525" x2="450" y2="555" stroke="#555" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <!-- Layer 5: Target -->
+  <rect x="180" y="560" width="540" height="55" rx="8" fill="#1B1B1B" filter="url(#shadow)"/>
+  <text x="450" y="585" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">Azure DevOps Server (On-Premises)</text>
+  <text x="450" y="603" text-anchor="middle" fill="#AAAAAA" font-size="11">REST API v7.1 — https://{server}:{port}/tfs/{collection}/_apis/</text>
+
+  <!-- Config file indicator -->
+  <rect x="700" y="560" width="140" height="55" rx="8" fill="#2D2D2D" filter="url(#shadow)"/>
+  <text x="770" y="582" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">~/.adosctl/</text>
+  <text x="770" y="600" text-anchor="middle" fill="#AAAAAA" font-size="10">config.toml</text>
+
+  <!-- Phase indicator -->
+  <rect x="40" y="640" width="820" height="30" rx="5" fill="#F5F5F5" stroke="#DDD" stroke-width="1"/>
+  <text x="450" y="660" text-anchor="middle" font-size="11" fill="#666">
+    Current: auth · project · repo · pool · agent · security audit · compliance check  |  Next: manifests · server probe
+  </text>
+</svg>

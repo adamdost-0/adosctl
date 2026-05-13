@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hdrGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0078D4"/>
+      <stop offset="100%" stop-color="#005A9E"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#555"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0078D4"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#C47F17"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Title -->
+  <rect x="0" y="0" width="880" height="50" fill="url(#hdrGrad)"/>
+  <text x="440" y="33" text-anchor="middle" fill="#FFF" font-size="18" font-weight="700">adosctl — Authentication Flow</text>
+
+  <!-- Step 1: User invokes command -->
+  <rect x="310" y="70" width="260" height="42" rx="8" fill="#E8F4FD" stroke="#0078D4" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="440" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="#0078D4">User runs: adosctl project list</text>
+
+  <line x1="440" y1="112" x2="440" y2="140" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: Config + Validate -->
+  <rect x="280" y="145" width="320" height="50" rx="8" fill="#F5F5F5" stroke="#999" stroke-width="1" filter="url(#shadow)"/>
+  <text x="440" y="167" text-anchor="middle" font-size="12" font-weight="600" fill="#333">config.Validate()</text>
+  <text x="440" y="184" text-anchor="middle" font-size="10" fill="#666">Reads ~/.adosctl/config.toml + env vars + flags</text>
+
+  <line x1="440" y1="195" x2="440" y2="225" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: Provider Factory -->
+  <rect x="300" y="230" width="280" height="42" rx="8" fill="#FFF4E0" stroke="#C47F17" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="440" y="256" text-anchor="middle" font-size="12" font-weight="600" fill="#C47F17">auth.NewProvider() — method switch</text>
+
+  <!-- Branch: PAT path (left) -->
+  <line x1="370" y1="272" x2="180" y2="310" stroke="#0078D4" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <text x="240" y="290" font-size="10" fill="#0078D4" font-weight="600">method = "pat"</text>
+
+  <!-- Branch: NTLM path (right) -->
+  <line x1="510" y1="272" x2="700" y2="310" stroke="#C47F17" stroke-width="1.5" marker-end="url(#arrowOrange)"/>
+  <text x="620" y="290" font-size="10" fill="#C47F17" font-weight="600">method = "ntlm"</text>
+
+  <!-- PAT Flow -->
+  <rect x="50" y="315" width="260" height="48" rx="8" fill="#E8F4FD" stroke="#0078D4" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="336" text-anchor="middle" font-size="11" font-weight="600" fill="#0078D4">PATProvider.Authenticate()</text>
+  <text x="180" y="352" text-anchor="middle" font-size="9" fill="#666">Prefer ADOSCTL_PAT; config only with --store-token</text>
+
+  <line x1="180" y1="363" x2="180" y2="390" stroke="#0078D4" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <rect x="50" y="395" width="260" height="55" rx="8" fill="#FFFFFF" stroke="#0078D4" stroke-width="1" filter="url(#shadow)"/>
+  <text x="180" y="416" text-anchor="middle" font-size="11" font-weight="600" fill="#333">Transport Chain</text>
+  <text x="180" y="435" text-anchor="middle" font-size="10" fill="#666">TLSTransport (CA certs, DoD PKI)</text>
+  <text x="180" y="448" text-anchor="middle" font-size="10" fill="#0078D4">↳ patTransport (Basic Auth: "" / PAT)</text>
+
+  <!-- NTLM Flow -->
+  <rect x="570" y="315" width="265" height="48" rx="8" fill="#FFF4E0" stroke="#C47F17" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="702" y="336" text-anchor="middle" font-size="11" font-weight="600" fill="#C47F17">NTLMProvider.Authenticate()</text>
+  <text x="702" y="352" text-anchor="middle" font-size="9" fill="#666">Read user/pass/domain from config or env</text>
+
+  <line x1="702" y1="363" x2="702" y2="390" stroke="#C47F17" stroke-width="1.5" marker-end="url(#arrowOrange)"/>
+
+  <rect x="570" y="395" width="265" height="68" rx="8" fill="#FFFFFF" stroke="#C47F17" stroke-width="1" filter="url(#shadow)"/>
+  <text x="702" y="416" text-anchor="middle" font-size="11" font-weight="600" fill="#333">Transport Chain</text>
+  <text x="702" y="435" text-anchor="middle" font-size="10" fill="#666">TLSTransport (CA certs, DoD PKI)</text>
+  <text x="702" y="448" text-anchor="middle" font-size="10" fill="#C47F17">↳ ntlmssp.Negotiator (3-step handshake)</text>
+  <text x="702" y="461" text-anchor="middle" font-size="10" fill="#C47F17">↳ ntlmTransport (DOMAIN\user:pass)</text>
+
+  <!-- Both paths converge -->
+  <line x1="180" y1="450" x2="180" y2="500" stroke="#0078D4" stroke-width="1.5"/>
+  <line x1="702" y1="463" x2="702" y2="500" stroke="#C47F17" stroke-width="1.5"/>
+  <line x1="180" y1="500" x2="440" y2="520" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="702" y1="500" x2="440" y2="520" stroke="#555" stroke-width="1.5"/>
+
+  <!-- http.Client -->
+  <rect x="310" y="520" width="260" height="38" rx="8" fill="#F0F6E8" stroke="#5B8C2A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="440" y="544" text-anchor="middle" font-size="12" font-weight="600" fill="#5B8C2A">*http.Client (authenticated)</text>
+
+  <line x1="440" y1="558" x2="440" y2="578" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Azure DevOps Server -->
+  <rect x="250" y="580" width="380" height="35" rx="8" fill="#1B1B1B"/>
+  <text x="440" y="603" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">Azure DevOps Server REST API v7.1</text>
+
+  <!-- TLS note -->
+  <rect x="50" y="490" width="240" height="50" rx="6" fill="#FFF8F0" stroke="#E8A848" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="170" y="510" text-anchor="middle" font-size="10" font-weight="600" fill="#C47F17">TLS Configuration (tls.go)</text>
+  <text x="170" y="526" text-anchor="middle" font-size="9" fill="#666">--ca-cert · --insecure-skip-verify</text>
+  <text x="170" y="536" text-anchor="middle" font-size="8" fill="#999">System certs + custom CA bundle (DoD PKI)</text>
+
+  <!-- Future: Kerberos/SSPI note -->
+  <rect x="620" y="490" width="220" height="40" rx="6" fill="#F0F0F0" stroke="#AAA" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="730" y="508" text-anchor="middle" font-size="10" font-weight="600" fill="#999">Future Auth Methods</text>
+  <text x="730" y="524" text-anchor="middle" font-size="9" fill="#999">Kerberos (gokrb5) · SSPI (CGO)</text>
+</svg>

@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+dist/
+*.exe
+
+# Local environment and secret material
+.env
+.env.*
+*.key
+*.p12
+*.pfx
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
