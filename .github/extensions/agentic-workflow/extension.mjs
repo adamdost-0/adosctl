@@ -81,8 +81,43 @@ intent. Run them in the SAME response (parallel tool calls).
 If you go idle without running both, the extension will auto-inject a
 follow-up prompt forcing you to do so.
 
-## 5. Documentation Update
-Update inline comments, README.md, and SVG diagrams in docs/ as needed.
+## 5. Documentation Update  ── SOFT GATE C ──
+Documentation belongs in \`/docs/\` per OSS CLI conventions (gh, kubectl,
+terraform). Keep README.md LEAN.
+
+**README.md scope** — only the following sections, kept brief:
+- Title + one-line description
+- Brief overview (≤ 3 sentences)
+- Installation (a few commands)
+- Quick Start (3–5 representative commands)
+- Link to \`/docs/README.md\` for everything else
+- License
+Target: ≤ ~100 lines. Do NOT add deep guides, full command references,
+configuration walk-throughs, or compliance narratives to README.md.
+
+**\`/docs/\` scope** — all deep documentation lives here:
+- \`/docs/README.md\` — docs hub / table-of-contents linking to every guide
+- \`/docs/<topic>.md\` — one markdown file per topic (kebab-case names)
+  Examples: architecture.md, authentication.md, configuration.md,
+  commands.md, tls-certificates.md, security-audit.md, compliance.md,
+  building.md, contributing.md
+- \`/docs/*.svg\` — all diagrams; referenced from the relevant \`.md\` guide
+
+**Rules:**
+- New \`.md\` documentation files MUST be created under \`/docs/\`, not at
+  the repo root. The only root markdowns permitted are: README.md,
+  CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, CHANGELOG.md,
+  LICENSE / LICENSE.md, NOTICE / NOTICE.md (case-insensitive).
+- SVG diagrams MUST live under \`/docs/\`. The extension will prompt for
+  confirmation if you try to create/edit an SVG anywhere else.
+- The extension will prompt (\`permissionDecision: "ask"\`) before allowing
+  creation/editing of any other root-level \`.md\` file.
+- Every new \`/docs/<topic>.md\` MUST be linked from \`/docs/README.md\`.
+- SVG diagrams always go in \`/docs/\`. Reference them from the relevant
+  topic guide, not by duplicating them inline in README.md.
+- Inline code comments still go in source files for complex logic.
+
+If no documentation updates are needed, state why.
 
 ## 6. Workflow Summary
 Output a summary table:
@@ -195,6 +230,67 @@ function toolSucceeded(toolResult) {
     return toolResult.resultType !== "failure" && toolResult.resultType !== "rejected" && toolResult.resultType !== "denied";
 }
 
+// ===== Gate C: docs-location enforcement =====
+// Markdown files allowed at the repo root. Anything else MUST go under /docs/.
+// Comparison is case-insensitive — store keys in lower-case.
+const ROOT_MD_WHITELIST_LC = new Set([
+    "readme.md",
+    "contributing.md",
+    "code_of_conduct.md",
+    "security.md",
+    "changelog.md",
+    "license",
+    "license.md",
+    "notice",
+    "notice.md",
+]);
+
+// Normalize a raw path: forward slashes, collapse repeats, strip leading "./".
+function normalizePath(rawPath) {
+    return String(rawPath || "")
+        .replace(/\\/g, "/")
+        .replace(/\/+/g, "/")
+        .replace(/^\.\//, "");
+}
+
+// Compute a relative-to-cwd path, or null if the path is absolute and outside cwd.
+function relativeToCwd(rawPath, cwd) {
+    const normalized = normalizePath(rawPath);
+    const cwdNorm = normalizePath(cwd).replace(/\/+$/, "");
+    if (cwdNorm && normalized.toLowerCase().startsWith(cwdNorm.toLowerCase() + "/")) {
+        return normalized.slice(cwdNorm.length + 1);
+    }
+    if (normalized.startsWith("/") || /^[A-Za-z]:\//.test(normalized)) {
+        return null; // absolute path, outside cwd — out of scope
+    }
+    return normalized;
+}
+
+// Gate C/1: root-level markdown outside the whitelist.
+function isDisallowedRootMarkdown(rawPath, cwd) {
+    if (typeof rawPath !== "string" || !rawPath) return false;
+    const filename = (rawPath.split(/[\\/]/).pop() || "").trim();
+    const lcName = filename.toLowerCase();
+    // Only enforce on .md files or extensionless LICENSE/NOTICE.
+    const isMd = /\.md$/i.test(filename);
+    const isExtensionlessSpecial = /^(license|notice)$/i.test(filename);
+    if (!isMd && !isExtensionlessSpecial) return false;
+
+    const relative = relativeToCwd(rawPath, cwd);
+    if (relative === null) return false; // outside repo
+    if (relative.includes("/")) return false; // nested — not a root markdown
+    return !ROOT_MD_WHITELIST_LC.has(lcName);
+}
+
+// Gate C/2: SVG diagrams outside /docs/.
+function isDisallowedSvgLocation(rawPath, cwd) {
+    if (typeof rawPath !== "string" || !rawPath) return false;
+    if (!/\.svg$/i.test(rawPath)) return false;
+    const relative = relativeToCwd(rawPath, cwd);
+    if (relative === null) return false; // outside repo
+    return !/^docs\//i.test(relative);
+}
+
 // ===== Session =====
 const session = await joinSession({
     hooks: {
@@ -228,6 +324,37 @@ const session = await joinSession({
                             `that references the inserted todos (id/title/description) and asks whether ` +
                             `the acceptance criteria are clear, testable, scoped, and free of hidden ` +
                             `assumptions. Then retry this UPDATE.`,
+                    };
+                }
+            }
+
+            // ── Gate C enforcement (soft): root-level markdown outside whitelist,
+            //    and SVG diagrams outside /docs/. ──
+            if (input.toolName === "create" || input.toolName === "edit") {
+                const path = input.toolArgs?.path;
+                if (isDisallowedRootMarkdown(path, input.cwd)) {
+                    const fname = (path || "").split(/[\\/]/).pop();
+                    return {
+                        permissionDecision: "ask",
+                        permissionDecisionReason:
+                            `agentic-workflow Gate C: per OSS CLI doc conventions, '${path}' ` +
+                            `should live under '/docs/' (e.g., 'docs/${fname}'), not at the repo root. ` +
+                            `README.md must stay lean. Only README.md, CONTRIBUTING.md, ` +
+                            `CODE_OF_CONDUCT.md, SECURITY.md, CHANGELOG.md, LICENSE / LICENSE.md, ` +
+                            `and NOTICE / NOTICE.md are permitted at the root (case-insensitive). ` +
+                            `Move this file to /docs/ and link it from /docs/README.md, or confirm ` +
+                            `to proceed.`,
+                    };
+                }
+                if (isDisallowedSvgLocation(path, input.cwd)) {
+                    const fname = (path || "").split(/[\\/]/).pop();
+                    return {
+                        permissionDecision: "ask",
+                        permissionDecisionReason:
+                            `agentic-workflow Gate C: SVG diagrams must live under '/docs/' ` +
+                            `(e.g., 'docs/${fname}'), not at '${path}'. Reference them from the ` +
+                            `relevant /docs/<topic>.md guide, not by embedding in README.md. ` +
+                            `Move the file to /docs/ or confirm to proceed.`,
                     };
                 }
             }

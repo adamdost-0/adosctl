@@ -27,11 +27,33 @@ Review ALL code you generated or modified for:
 
 Output a brief security assessment with findings or an explicit "No issues found."
 
-### 3. Documentation Update
-Identify and update any documentation affected by the code changes:
-- Inline code comments for complex logic
-- README.md if public interfaces, commands, or flags changed
-- Update the Project Structure section in README.md if files were added or removed
+### 3. Documentation Update — SOFT GATE C (extension-enforced)
+Documentation belongs in `/docs/` per OSS CLI conventions (gh, kubectl, terraform). Keep `README.md` LEAN.
+
+**`README.md` scope** — only these sections, kept brief:
+- Title + one-line description
+- Brief overview (≤ 3 sentences)
+- Installation (a few commands)
+- Quick Start (3–5 representative commands)
+- Link to `/docs/README.md` for everything else
+- License
+
+Target: ≤ ~100 lines. Do NOT add deep guides, full command references, configuration walk-throughs, or compliance narratives to `README.md`.
+
+**`/docs/` scope** — all deep documentation lives here:
+- `/docs/README.md` — docs hub / table-of-contents linking to every guide
+- `/docs/<topic>.md` — one markdown file per topic (kebab-case names)
+  - Examples: `architecture.md`, `authentication.md`, `configuration.md`, `commands.md`, `tls-certificates.md`, `security-audit.md`, `compliance.md`, `building.md`, `contributing.md`
+- `/docs/*.svg` — all diagrams; referenced from the relevant `.md` guide
+
+**Rules:**
+- New `.md` documentation files MUST be created under `/docs/`, not at the repo root. The only root markdowns permitted are: `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `LICENSE` / `LICENSE.md`, `NOTICE` / `NOTICE.md` (case-insensitive).
+- SVG diagrams MUST live under `/docs/`. The extension will prompt for confirmation if you try to create/edit an SVG anywhere else.
+- The extension will prompt for confirmation (`permissionDecision: "ask"`) before allowing creation/editing of any other root-level `.md` file.
+- Every new `/docs/<topic>.md` MUST be linked from `/docs/README.md`.
+- SVG diagrams always go in `/docs/`. Reference them from the relevant topic guide; do not duplicate diagrams inline in `README.md`.
+- Inline code comments still go in source files for complex logic.
+
 If no documentation updates are needed, state why.
 
 ### 4. Diagram Update
